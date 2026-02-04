@@ -17,15 +17,21 @@ object SunnyweatherNetWork {
 
     suspend fun searchPlaces(query: String) = placeService.searchPlaces(query).await()
 
+    private val weatherService = ServiceCreator.creata<WeatherService>()
+    suspend fun getRealtimeWeahther(lng: String, lat: String) =
+        weatherService.getRealtimeWeahther(lng, lat).await()
+
+    suspend fun getDailyWeahther(lng: String, lat: String) =
+        weatherService.getDailyWeahther(lng, lat).await()
 
     private suspend fun <T> Call<T>.await(): T {
 
         return suspendCoroutine {
             enqueue(object : Callback<T> {
                 override fun onResponse(call: Call<T>, response: Response<T>) {
-                    val  body =response.body()
-                    if (body!=null ) it.resume(body)
-                    else it.resumeWithException(RuntimeException( "is null"))
+                    val body = response.body()
+                    if (body != null) it.resume(body)
+                    else it.resumeWithException(RuntimeException("is null "+response.toString()))
                 }
 
                 override fun onFailure(call: Call<T>, t: Throwable) {
